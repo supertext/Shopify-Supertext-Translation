@@ -1,0 +1,14 @@
+# ZAP alerts the app accepts (scripts/zap.sh, CI: security-scan.yml). Format: rule id, IGNORE/WARN/FAIL, reason.
+10017	IGNORE	(Cross-Domain JavaScript Source File Inclusion) App Bridge and Polaris from cdn.shopify.com: Shopify requires embedded apps to load them from there
+90003	IGNORE	(Sub Resource Integrity Attribute Missing) App Bridge and Polaris: Shopify updates them in place on cdn.shopify.com, so no fixed hash
+10024	IGNORE	(Sensitive Information in URL) id_token: the session token Shopify's admin puts in the URL when it loads an embedded app (short-lived, signed)
+10202	IGNORE	(Absence of Anti-CSRF Tokens) requests are authenticated by Shopify session tokens in the Authorization header (App Bridge), not by cookies, so a cross-site form can't act for the shop
+10055	IGNORE	(CSP) inside the admin Shopify's frame-ancestors, plus object-src 'none' and base-uri; scripts aren't limited (React Router's inline hydration scripts, App Bridge and Polaris would need nonces; see docs/DEVELOPER.md → Security headers)
+10021	IGNORE	(X-Content-Type-Options Header Missing) only on the build's static files served by react-router-serve with correct content types; every page sends nosniff
+10031	IGNORE	(User Controllable HTML Element Attribute) ?locale= is mapped to en, de, fr or it; output is escaped by React
+10027	IGNORE	(Suspicious Comments) comments in React's bundled runtime, nothing secret
+10109	IGNORE	(Modern Web Application) informational
+10104	IGNORE	(User Agent Fuzzer) informational: bots get 410, as Shopify's template does
+10112	IGNORE	(Session Management Response Identified) informational
+10049	IGNORE	(Non-Storable Content) informational
+90004	IGNORE	(Cross-Origin-Embedder-Policy) the app runs inside Shopify's admin frame and loads Shopify's scripts; COEP would block them

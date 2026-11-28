@@ -35,3 +35,4 @@ pnpm-lock.yaml
 /test/docs/movie/out/
 # End-to-end test results (test/e2e)
 /test/e2e/artifacts/
+zap-report/

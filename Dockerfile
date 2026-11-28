@@ -12,6 +12,8 @@ COPY . .
 RUN npx prisma generate && npm run build && npm prune --omit=dev
 
 ENV NODE_ENV=production
+# Not as root: the app only writes the database URL to /tmp at start.
+USER node
 # Applies database migrations, then starts the server directly (exec, not through npm or npx):
 # on a redeploy Railway stops the old container with SIGTERM; react-router-serve closes cleanly
 # (exit 0), npm would report the signal as a failed command ("Deploy Crashed" emails).

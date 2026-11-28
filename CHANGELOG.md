@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Security: pages send `nosniff`, a `Permissions-Policy`, `object-src 'none'` and `base-uri` in the Content-Security-Policy and, over HTTPS, HSTS; a page loaded without a shop (the start page) can no longer be shown in another site's frame; stored API keys only accept full-length authentication tags; the container no longer runs as root. Found by the new security scans (Semgrep and OWASP ZAP, weekly and on every code change).
 - Security: the Supertext API key set on the server (`SUPERTEXT_API_KEY`) is used only for the shop named by the new `SUPERTEXT_API_KEY_SHOP` (the demo store). Before, every shop that installed the app and entered no key of its own translated on it. Without `SUPERTEXT_API_KEY_SHOP` the server's key is used for no shop.
 
 ## 1.1.0 — 2026-11-26

@@ -36,3 +36,14 @@ describe("API key encryption", () => {
     expect(() => encryptSecret("key", "short")).toThrow(EncryptionKeyMissing);
   });
 });
+
+describe("authentication tags", () => {
+  const key = "k".repeat(40);
+  it("refuses a shortened tag", () => {
+    const stored = encryptSecret("api-key-value", key);
+    const [iv, tag, data] = stored.slice("enc:v1:".length).split(":");
+    const short = Buffer.from(tag, "base64url").subarray(0, 4).toString("base64url");
+    expect(() => decryptSecret(`enc:v1:${iv}:${short}:${data}`, key)).toThrow();
+    expect(decryptSecret(stored, key)).toBe("api-key-value");
+  });
+});

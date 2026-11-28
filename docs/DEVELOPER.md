@@ -38,6 +38,7 @@ app/
   jobs.server.ts            job rows in the database, background runner
   settings.server.ts        per-shop settings, API key resolution
   crypto.server.ts          AES-256-GCM encryption of stored API keys
+  security.server.ts        Security headers of every page (see Security headers)
   version.server.ts         app version from package.json
   shopify.server.ts         Shopify app setup (auth, sessions, API version)
 prisma/                     schema and migrations (PostgreSQL)
@@ -47,7 +48,9 @@ vendor/supertext-plugin-health/  Supertext Plugin Health (TypeScript), bundled u
 scripts/start.mjs           production start: create database, migrate, serve
 scripts/vendor-sdk.sh       updates the bundled SDK
 scripts/vendor-plugin-health.sh  updates the bundled Plugin Health
+scripts/zap.sh              OWASP ZAP scan of the built app (see Code quality and security checks)
 test/                       Vitest unit tests with fake Shopify and fake Supertext
+test/security/zap-app.mjs   the app with stand-ins for the ZAP scan
 test/docs/                  the docs movies: scripts, stand-ins for Shopify and Supertext, the movie kit (see *Demo movie*)
 test/e2e/                   end-to-end test against the real Supertext API (stand-in Shopify); see *End-to-end tests*
 shopify.app.toml            app configuration: client ID, URLs, scopes, webhooks
@@ -295,11 +298,17 @@ The app runs on React 19. `@shopify/app-bridge-types` still declares its element
 
 - **Checks** workflow (`.github/workflows/checks.yml`): [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh/) lint the workflows on every push and pull request. Dependency review fails a pull request that adds a package with a known vulnerability (moderate or worse). Third-party actions are pinned to commit SHAs; Dependabot keeps the pins up to date. To run the workflow lint locally: `pip install actionlint-py zizmor`, then `actionlint` and `zizmor .github/workflows` in the repo root.
 - **Links** workflow (`.github/workflows/links.yml`): [lychee](https://lychee.cli.rs/) checks the links in all Markdown files weekly and whenever docs change on `main`. Broken links open (or update) the issue "Broken links in the docs". Links that can't work from CI (local URLs, placeholders, pages behind a login) are excluded in `.lycheeignore`.
-- JavaScript and TypeScript are analysed by CodeQL (see below), so this repo runs no separate static analyser.
+- JavaScript and TypeScript are analysed by CodeQL (see below) and by Semgrep in the *Security scan* workflow.
+- **Security scan** workflow (`.github/workflows/security-scan.yml`; on code changes, pull requests, weekly on Monday and by hand): **Semgrep** (`p/default`, `p/typescript`, `p/react`, `p/nodejsscan`, `p/secrets`, `p/owasp-top-ten`, `p/github-actions`, `p/dockerfile`) fails on any finding; accepted ones carry a `nosemgrep: <rule> -- <reason>` comment on the line before. **OWASP ZAP** (`scripts/zap.sh`, image pinned by digest): starts the production build with the stand-ins of the docs movies (`test/security/zap-app.mjs` → `test/docs/movie/env.mjs`, with a PostgreSQL service) and runs the baseline scan (spider without form posts, plus passive checks) with a Shopify session token on every request, as App Bridge sends it inside the admin. Alerts the app accepts are in `.zap/rules.tsv` with their reason (mostly how embedded apps work: App Bridge and Polaris from cdn.shopify.com, `id_token` in the URL, session tokens instead of cookies, so no CSRF tokens); any other warning fails the run. In CI, ZAP updates its rules at start, so it can find more than a local run without internet access. The report is the run's artifact `zap-report`. Locally: `npm run build`, then `DATABASE_URL=<empty database> bash scripts/zap.sh` (Docker); `bash scripts/zap.sh full` adds ZAP's active scan (attacks; only against the local app).
+- Dependabot waits 7 days after a release before proposing it (`cooldown`), so a bad release has time to be pulled.
 - GitHub settings (set by Remy's setup script, not stored in the repo): **secret scanning with push protection** (a push containing a known token format is rejected; findings under *Security → Secret scanning*) and **CodeQL default setup** (findings under *Security → Code scanning* and as comments on pull requests; PHP isn't covered by CodeQL, which is why the PHP plugins run PHPStan).
 - `.github/workflows/support-triage.yml`: support requests from the Supertext integrations website arrive as issues labelled `support` (contact details stay in the Supertext CMS). Claude classifies each one: answers questions (marked `<!-- supertext:reply -->`, emailed to the sender by the CMS) and closes them, fixes bugs as pull requests for review (never merged automatically), labels feature requests `feature-request`. Only people with triage rights can add labels, so outsiders can't start it. Needs the organisation secret `ANTHROPIC_API_KEY`; the workflow is the same in every Supertext repo.
 
 Before starting work in this repo, look at its open findings: code scanning alerts, secret scanning alerts, Dependabot PRs and the "Broken links in the docs" issue.
+
+## Security headers
+
+`app/security.server.ts` (`addSecurityHeaders`, called in `entry.server.tsx` after Shopify's `addDocumentResponseHeaders`) adds to every page: a Content-Security-Policy with Shopify's `frame-ancestors` inside the admin, else `frame-ancestors 'none'` (a page loaded without a shop, such as the start page, can't be framed), plus `object-src 'none'` and `base-uri 'self'`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: strict-origin-when-cross-origin`; a `Permissions-Policy` that turns off camera, microphone, location, payment and USB; HSTS when the app runs over HTTPS. Scripts and styles aren't limited by the CSP: React Router's inline hydration scripts and App Bridge and Polaris from cdn.shopify.com would need nonces (roadmap). Static files are served by react-router-serve without these headers. Stored API keys only accept full-length (16-byte) GCM authentication tags. The container runs as the `node` user (it writes only the database URL to `/tmp` at start).
 
 ## Releasing
 
@@ -314,6 +323,7 @@ Never tag or create releases by hand.
 
 ## Known limitations / roadmap
 
+- The Content-Security-Policy doesn't limit scripts and styles yet (nonces for React Router's inline scripts, App Bridge and Polaris; see *Security headers*).
 - Jobs run inside the web process. A restart (every deploy) stops running jobs; on start, `scripts/start.mjs` marks them *failed* with "Interrupted by an app update", and the merchant starts them again (finished items are kept). A queue that resumes them comes later.
 - Only products, collections, pages, blog posts and blogs. Next: product options and values, metafields, metaobjects, menus, shop policies, theme texts.
 - JSON rich-text fields (metafields of type rich text) and URL handles aren't translated.

@@ -1,0 +1,68 @@
+# Security scans (the second layer of the audit, project doc claude/security-audit-shopify.md):
+# Semgrep on the code, and an OWASP ZAP scan of the built app against the stand-in Shopify and
+# Supertext APIs, with a Shopify session token (scripts/zap.sh). Accepted findings: `nosemgrep`
+# comments with their reason in the code, `.zap/rules.tsv`. Anything else fails the run.
+name: Security scan
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'public/**', 'prisma/**', 'scripts/**', 'package.json', 'package-lock.json', 'Dockerfile', '.npmrc', 'test/security/**', 'test/docs/**', '.zap/**', '.github/workflows/security-scan.yml']
+  pull_request:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Semgrep
+        run: |
+          pipx install semgrep==1.187.0
+          semgrep scan --metrics=off --error --quiet \
+            --config p/default --config p/typescript --config p/react --config p/nodejsscan --config p/secrets \
+            --config p/owasp-top-ten --config p/github-actions --config p/dockerfile \
+            --exclude node_modules --exclude build --exclude vendor .
+
+  zap:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shopify_zap
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run build
+      - name: ZAP baseline scan, with a session token
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/shopify_zap
+          # ZAP 2.17.0, pinned; update the digest together with a check of the results.
+          ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
+        run: bash scripts/zap.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zap-report
+          path: zap-report/
+          retention-days: 30
