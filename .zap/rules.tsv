@@ -12,3 +12,4 @@
 10112	IGNORE	(Session Management Response Identified) informational
 10049	IGNORE	(Non-Storable Content) informational
 90004	IGNORE	(Cross-Origin-Embedder-Policy) the app runs inside Shopify's admin frame and loads Shopify's scripts; COEP would block them
+10063	IGNORE	(Permissions Policy Header Not Set) only on the build's static files served by react-router-serve; every page sends it
