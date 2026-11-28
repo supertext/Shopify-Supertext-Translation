@@ -81,6 +81,9 @@
     },
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.5"
+    },
+    "@shopify/graphql-codegen": {
+      "@graphql-tools/utils": "^12.1.0"
     }
   },
   "version": "1.1.0",
