@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Security: the Supertext API key set on the server (`SUPERTEXT_API_KEY`) is used only for the shop named by the new `SUPERTEXT_API_KEY_SHOP` (the demo store). Before, every shop that installed the app and entered no key of its own translated on it. Without `SUPERTEXT_API_KEY_SHOP` the server's key is used for no shop.
+
 ## 1.1.0 — 2026-11-26
 
 - Added: Indonesian, Romanian, Thai and Vietnamese (`id`, `ro`, `th`, `vi`) can be chosen as Supertext languages, all with formal and informal address (Supertext SDK 0.7.0).

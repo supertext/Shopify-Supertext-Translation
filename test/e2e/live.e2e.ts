@@ -114,7 +114,9 @@ describe("Translate page against the real Supertext API", () => {
   });
 
   it("translates the sample shop into every language", async () => {
-    // A fresh shop: no jobs, the demo's language mapping, the key from SUPERTEXT_API_KEY.
+    // A fresh shop: no jobs, the demo's language mapping, the key from SUPERTEXT_API_KEY
+    // (the server's key applies only to the shop SUPERTEXT_API_KEY_SHOP names).
+    process.env.SUPERTEXT_API_KEY_SHOP = SHOP;
     await prisma.translationJob.deleteMany({ where: { shop: SHOP } });
     await prisma.shopSettings.deleteMany({ where: { shop: SHOP } });
     await saveSettings(SHOP, { politeness: "default", languageCodes: MAPPING, versionReports: false });

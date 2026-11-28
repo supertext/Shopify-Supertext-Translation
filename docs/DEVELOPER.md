@@ -128,7 +128,7 @@ AI file translation API v1 at `https://api.supertext.com/v1/` (handled by the SD
 
 Header `Authorization: Supertext-Auth-Key <key>` (a pasted prefix is stripped). HTTP 429 is retried up to 4 times (`Retry-After`, else 1/2/4/8 s with jitter). `GET features` checks the key (after every settings save and on *Test connection*, see *Commando Center*).
 
-The API key is the shop's own (Settings, stored encrypted in `ShopSettings`; keys saved before encryption existed are encrypted on first read), else the `SUPERTEXT_API_KEY` variable. `SUPERTEXT_API_ENDPOINT` points the app at a stand-in API.
+The API key is the shop's own (Settings, stored encrypted in `ShopSettings`; keys saved before encryption existed are encrypted on first read), else the `SUPERTEXT_API_KEY` variable, but only for the shop `SUPERTEXT_API_KEY_SHOP` names (`app/supertext/server-key.ts`), so nobody who installs the app can translate on the server's key. `SUPERTEXT_API_ENDPOINT` points the app at a stand-in API.
 
 **Translation review** (per target language, `ShopSettings.reviewLocales`, a JSON array of Shopify locales, migration `20261019000000_translation_review`; existing shops start with none): Settings → Languages has a checkbox below each target language's combo box (not for the default language). `settings.server.ts` → `supertextClients(settings)` returns `createClients()` from `client.server.ts`: `direct` (the live API or `SUPERTEXT_API_ENDPOINT`) and `forReview(review)`, a second SDK client with the same key, User-Agent and options whose base URL is `reviewUrl()` (`SUPERTEXT_REVIEW_URL`, default `REVIEW_URL`, the translation proxy of [Supertext Localization Review](https://github.com/Supertext/Localization-Review-Supertext-Translation)), created on first use. `jobs.server.ts` picks the client per locale; `translateTexts` uploads, polls, downloads and deletes with that one client, so a job is always collected where it was submitted. The proxy speaks the same API v1, forwards to the live Supertext API with the shop's key, stores every segment per key and serves reviewers' corrections on the next upload, so nothing else changes in the app. `SUPERTEXT_REVIEW_URL=""` (or the API's own URL) means `forReview()` always returns the direct client; the settings page then disables the checkboxes and saving keeps the stored list. The key check (`reporting.ts`), the version reports and translation files never use the review service. Tests: `test/review.test.ts` (a review language's upload, status, download and delete go to the review URL, others directly, same key and User-Agent; one review client; off with an empty or the same URL; the default is Supertext's review service).
 
@@ -222,7 +222,8 @@ The backend runs on Railway (project *supertext-cms-demos*, service **Shopify**,
 | `SCOPES` | as in `shopify.app.toml` |
 | `DATABASE_URL` | the shared Postgres service's URL |
 | `SHOPIFY_DB_NAME` | `shopify_supertext` (created on first start) |
-| `SUPERTEXT_API_KEY` | optional default key (the demo store) |
+| `SUPERTEXT_API_KEY` | optional: a key for **one** shop only, the demo store named by `SUPERTEXT_API_KEY_SHOP` |
+| `SUPERTEXT_API_KEY_SHOP` | the myshopify.com domain that may use `SUPERTEXT_API_KEY`; without it the server's key is used for no shop (every other shop enters its own key) |
 | `SUPERTEXT_REVIEW_URL` | optional: another review service than Supertext's for languages with *Translation review* on (unset: Supertext's; empty: review off for every shop). The service must reach `https://api.supertext.com` and, for Translation review, Supertext's review service. |
 | `SUPERTEXT_KEY_ENCRYPTION_KEY` | random string of at least 32 characters (e.g. `openssl rand -base64 48`). Encrypts the shops' Supertext API keys (AES-256-GCM, `app/crypto.server.ts`). Required: without it, keys can't be saved. If it changes, stored keys can't be read any more and shops are asked to enter theirs again; so never rotate it casually. |
 
@@ -248,7 +249,7 @@ Setting it up (once, by hand, because development stores can't be created or see
 2. Settings → Languages: add German and French (published or not).
 3. Add a few sample products, a page and a blog post in English.
 4. Settings → Users: add staff accounts for Supertext staff (full permissions) and an editor-level account with *Apps* permission for tests and screenshots. Passwords stay in Keeper, never in the repo or chat.
-5. Install the app from the Dev Dashboard (app → Install app → the dev store), and enter the API key under Settings, or set `SUPERTEXT_API_KEY` on Railway.
+5. Install the app from the Dev Dashboard (app → Install app → the dev store), and enter the API key under Settings, or set `SUPERTEXT_API_KEY` and `SUPERTEXT_API_KEY_SHOP` (the dev store's myshopify.com domain) on Railway.
 
 ## Demo movie
 

@@ -1,4 +1,5 @@
 import prisma from "./db.server";
+import { serverApiKey } from "./supertext/server-key";
 import { createClients, reviewUrl, type Clients, type Politeness } from "./supertext/client.server";
 import { appVersion } from "./version.server";
 import {
@@ -9,6 +10,8 @@ import {
 } from "./crypto.server";
 
 export interface Settings {
+  /** The shop's myshopify.com domain (decides whether the server's key applies, see effectiveApiKey). */
+  shop?: string;
   apiKey: string;
   politeness: Politeness;
   /** Shopify locale → Supertext code set by the shop (one mapping for targets and the source). */
@@ -46,6 +49,7 @@ export async function getSettings(shop: string): Promise<Settings> {
     }
   }
   return {
+    shop,
     apiKey,
     politeness: toPoliteness(row?.politeness),
     languageCodes: parseCodes(row?.languageCodes),
@@ -120,9 +124,15 @@ export async function removeApiKey(shop: string): Promise<void> {
   await prisma.shopSettings.updateMany({ where: { shop }, data: { apiKey: "" } });
 }
 
-/** The key in use: the shop's own, else the SUPERTEXT_API_KEY variable. */
+/**
+ * The key in use: the shop's own, else SUPERTEXT_API_KEY, but only for the shop
+ * SUPERTEXT_API_KEY_SHOP names (the demo store; its myshopify.com domain). Without that
+ * variable the server's key is used for no shop, so nobody who installs the app can
+ * translate on it.
+ */
 export const effectiveApiKey = (settings: Settings): string =>
-  settings.apiKey || process.env.SUPERTEXT_API_KEY?.trim() || "";
+  settings.apiKey || serverApiKey(settings.shop ?? "", process.env);
+
 
 /**
  * The shop's Supertext clients: `direct` (the live API, or SUPERTEXT_API_ENDPOINT
