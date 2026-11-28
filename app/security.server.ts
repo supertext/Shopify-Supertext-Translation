@@ -10,12 +10,19 @@
  * - No MIME sniffing, referrers only as the origin to other sites, no camera, microphone,
  *   location, payment or USB, and HSTS when the app runs over HTTPS.
  */
+/** Where browsers report what the policy blocked: Supertext Plugin Health (its CSP reports page). */
+export const CSP_REPORT_URL = "https://pluginhealth.supertext.com/api/v1/csp-report";
+
 export const PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
 
 export function addSecurityHeaders(request: Request, headers: Headers): void {
   const shopify = (headers.get("Content-Security-Policy") ?? "").trim().replace(/;$/, "");
   const frameAncestors = /^frame-ancestors\s/.test(shopify) ? shopify : "frame-ancestors 'none'";
-  headers.set("Content-Security-Policy", `${frameAncestors}; object-src 'none'; base-uri 'self'`);
+  headers.set(
+    "Content-Security-Policy",
+    `${frameAncestors}; object-src 'none'; base-uri 'self'; report-uri ${CSP_REPORT_URL}; report-to csp`,
+  );
+  headers.set("Reporting-Endpoints", `csp="${CSP_REPORT_URL}"`);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Permissions-Policy", PERMISSIONS_POLICY);
