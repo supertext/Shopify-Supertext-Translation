@@ -314,6 +314,8 @@ Before starting work in this repo, look at its open findings: code scanning aler
 
 `app/security.server.ts` (`addSecurityHeaders`, called in `entry.server.tsx` after Shopify's `addDocumentResponseHeaders`) adds to every page: a Content-Security-Policy with Shopify's `frame-ancestors` inside the admin, else `frame-ancestors 'none'` (a page loaded without a shop, such as the start page, can't be framed), plus `object-src 'none'` and `base-uri 'self'`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: strict-origin-when-cross-origin`; a `Permissions-Policy` that turns off camera, microphone, location, payment and USB; HSTS when the app runs over HTTPS. Violations are reported to Supertext Plugin Health (`report-uri`/`report-to`, `Reporting-Endpoints`, `CSP_REPORT_URL`), which lists them on its *CSP reports* page; that is also how a stricter policy can be tried out first (`Content-Security-Policy-Report-Only`). Scripts and styles aren't limited by the CSP: React Router's inline hydration scripts and App Bridge and Polaris from cdn.shopify.com would need nonces (roadmap). Static files are served by react-router-serve without these headers. Stored API keys only accept full-length (16-byte) GCM authentication tags. The container runs as the `node` user (it writes only the database URL to `/tmp` at start).
 
+`/.well-known/security.txt` (RFC 9116, a static file in `public/.well-known/`) names where to report a vulnerability: GitHub's private vulnerability reporting and support@supertext.com, with `SECURITY.md` as the policy. Move its `Expires` date forward every year (the monthly security check reminds).
+
 ## Releasing
 
 `package.json` holds the version (the release workflow's `VERSION_FILES`); the settings page reads it at runtime.
