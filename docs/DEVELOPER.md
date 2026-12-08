@@ -115,9 +115,9 @@ All calls to Supertext go through the **Supertext SDK** for TypeScript (0.5.0) f
 
 ## Supertext Plugin Health
 
-[Supertext Plugin Health](https://github.com/Supertext/Commando-Center-Supertext-Translation/tree/main/plugin-health) (`plugin-health/typescript` in the Commando Center repository) sends the version reports and the API key check result to the Supertext Commando Center (`InstallationReporter`, `reportsEnabled()`, `reporterState()`; its ping endpoint isn't used, the app is hosted). It has no dependencies and doesn't call Supertext: `app/reporting/reporting.ts` passes it `SDK_VERSION` and a key checker built on the SDK (`{ check: (key) => new SupertextClient(key, …).checkApiKey(), fingerprint: apiKeyFingerprint }`).
+[Supertext Plugin Health](https://github.com/Supertext/PluginHealth-Supertext-Translation/tree/main/plugin-health) (`plugin-health/typescript` in the Commando Center repository) sends the version reports and the API key check result to the Supertext Commando Center (`InstallationReporter`, `reportsEnabled()`, `reporterState()`; its ping endpoint isn't used, the app is hosted). It has no dependencies and doesn't call Supertext: `app/reporting/reporting.ts` passes it `SDK_VERSION` and a key checker built on the SDK (`{ check: (key) => new SupertextClient(key, …).checkApiKey(), fingerprint: apiKeyFingerprint }`).
 
-- `vendor/supertext-plugin-health/` holds its sources (`plugin-health/typescript/src`) plus `LICENSE`, `COMMIT`, `VERSION` (0.4.0) and a `README.md`. **Never edit those files**: fix it in Commando-Center-Supertext-Translation/plugin-health instead.
+- `vendor/supertext-plugin-health/` holds its sources (`plugin-health/typescript/src`) plus `LICENSE`, `COMMIT`, `VERSION` (0.4.0) and a `README.md`. **Never edit those files**: fix it in PluginHealth-Supertext-Translation/plugin-health instead.
 - To update: `scripts/vendor-plugin-health.sh <tag>` (e.g. `plugin-health-v0.4.0`; default `main`; `PLUGIN_HEALTH_DIR=/path/to/clone` uses a local clone as it is). It replaces the folder entirely. Then run the tests and add a changelog entry. The script inlines Plugin Health 0.4's `config.json` (the dashboard address) into the copied `index.ts` as a constant, because its JSON import attribute doesn't compile with every tsconfig.
 
 ## Supertext API protocol
@@ -151,7 +151,7 @@ Supertext accepts exactly the codes its `GET features` lists (the SDK's `Languag
 
 ## Commando Center: version reports, key check
 
-Protocol: [Commando-Center-Supertext-Translation](https://github.com/Supertext/Commando-Center-Supertext-Translation) → `docs/DEVELOPER.md` → *Report protocol*. Plugin Health's `InstallationReporter` and `reportsEnabled()` and the SDK's `checkApiKey()` implement it; `app/reporting/reporting.ts` (`ShopReporting`) only supplies what the app knows about one shop, `app/reporting/index.server.ts` wires it to the database:
+Protocol: [PluginHealth-Supertext-Translation](https://github.com/Supertext/PluginHealth-Supertext-Translation) → `docs/DEVELOPER.md` → *Report protocol*. Plugin Health's `InstallationReporter` and `reportsEnabled()` and the SDK's `checkApiKey()` implement it; `app/reporting/reporting.ts` (`ShopReporting`) only supplies what the app knows about one shop, `app/reporting/index.server.ts` wires it to the database:
 
 - **Hosted app:** one installation per shop. `site_url` = `https://<shop>.myshopify.com` (the shop's permanent domain, also when it has a custom domain); plugin `Shopify-Supertext-Translation` (the GitHub repository name) with the version from `package.json`; system `Shopify` with the Admin API version the app uses (`apiVersion` in `shopify.server.ts`, e.g. `2026-10`), so moving to a new API version is reported as `upgraded`; runtime Node.js (Plugin Health's default). **No ping endpoint and no `callback`.**
 - **Setting:** *Send version information to Supertext* per shop (`ShopSettings.versionReports`, on by default), on the settings page. `SUPERTEXT_VERSION_REPORTS=0` on the server turns it off for every shop (the checkbox is then disabled with a note); `SUPERTEXT_REPORT_URL` sends reports elsewhere (tests, the stand-in's `POST /report`).
