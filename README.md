@@ -1,5 +1,7 @@
 # Supertext Translation for Shopify
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17911/badge)](https://www.bestpractices.dev/projects/17911)
+
 Translate your Shopify store with **Supertext AI**, right from the Shopify admin.
 
 ![Demo: a product picked on the Translate page, German chosen, Translate with Supertext clicked, and the translation done a few seconds later](docs/images/demo.gif)
@@ -110,6 +112,8 @@ Supertext offers AI and professional translation plugins for these systems:
 ## Support
 
 Questions, problems or ideas? Use the [Supertext support form](https://integrations.supertext.com/en/support?platform=shopify): describe what happened and you get an answer by email, in your language. Requests are tracked as issues in this repository, without your name and email address. Developers are welcome to open issues and pull requests here directly. Security issues: see [SECURITY.md](SECURITY.md).
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
