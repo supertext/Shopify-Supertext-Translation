@@ -33,6 +33,8 @@ export type { ReporterResult, ReporterState };
 
 /** The GitHub repository name: the center reads the latest release from it. */
 export const PLUGIN_NAME = "Shopify-Supertext-Translation";
+/** The plugin's slug for Supertext Plugin Health: its GitHub repository name in lower case (integrations-demo-assets → DEMOS.md). */
+export const PLUGIN_SLUG = "shopify-supertext-translation";
 
 export interface ShopReportingDeps {
   /** The app version (package.json). */
@@ -123,7 +125,7 @@ export class ShopReporting {
     return new InstallationReporter({
       enabled,
       siteUrl: siteUrl(shop),
-      plugin: { name: PLUGIN_NAME, version: this.deps.appVersion },
+      plugin: { name: PLUGIN_SLUG, version: this.deps.appVersion },
       system: { name: "Shopify", version: this.deps.shopifyApiVersion },
       sdkVersion: SDK_VERSION,
       callbackUrl: null,

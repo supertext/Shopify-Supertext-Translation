@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Version reports and the ping answer name the plugin by its slug, `shopify-supertext-translation`: the GitHub repository name in lower case, the identifier Supertext uses for it everywhere (admin plane, platform-api, Plugin Health). It sent `Shopify-Supertext-Translation` before; Plugin Health maps the old name, so the installation keeps its history. Requests to the Supertext API keep their User-Agent.
 - Security: `/.well-known/security.txt` says where to report a vulnerability (RFC 9116).
 - Security: what the Content-Security-Policy blocks in a browser is reported to Supertext Plugin Health (*CSP reports*).
 - Security: pages send `nosniff`, a `Permissions-Policy`, `object-src 'none'` and `base-uri` in the Content-Security-Policy and, over HTTPS, HSTS; a page loaded without a shop (the start page) can no longer be shown in another site's frame; stored API keys only accept full-length authentication tags; the container no longer runs as root. Found by the new security scans (Semgrep and OWASP ZAP, weekly and on every code change).

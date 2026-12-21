@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLUGIN_NAME, ShopReporting, siteUrl, type ReporterState } from "../app/reporting/reporting";
+import { PLUGIN_NAME, PLUGIN_SLUG, ShopReporting, siteUrl, type ReporterState } from "../app/reporting/reporting";
 import { SDK_VERSION } from "../vendor/supertext-sdk/index";
 
 const KEY = "secret-key-123";
@@ -54,7 +54,7 @@ describe("Commando Center glue", () => {
       schema: 1,
       event: "installed",
       site_url: "https://demo-shop.myshopify.com",
-      plugin: { name: "Shopify-Supertext-Translation", version: "0.2.0" },
+      plugin: { name: "shopify-supertext-translation", version: "0.2.0" },
       system: { name: "Shopify", version: "2026-10" },
       api_key_configured: true,
       api_key_check: { status: "ok", http_status: 200 },
@@ -63,7 +63,8 @@ describe("Commando Center glue", () => {
     expect(reports[0]).not.toHaveProperty("callback");
     expect(JSON.stringify(reports)).not.toContain(KEY);
     expect(stored.get(SHOP)).not.toContain(KEY);
-    expect(PLUGIN_NAME).toBe("Shopify-Supertext-Translation");
+    expect(PLUGIN_SLUG).toBe("shopify-supertext-translation");
+    expect(PLUGIN_NAME).toBe("Shopify-Supertext-Translation"); // the User-Agent name
     expect(siteUrl("Demo-Shop.myshopify.com")).toBe("https://demo-shop.myshopify.com");
 
     await reporting.afterSettingsSaved(SHOP);
