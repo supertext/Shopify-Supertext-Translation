@@ -99,7 +99,7 @@ jobs:
         if: failure()
         run: |
           mkdir -p e2e-debug
-          cp -r test/e2e/artifacts e2e-debug/ 2>/dev/null || true
+          cp -R test/e2e/artifacts e2e-debug/ 2>/dev/null || true
 
       - name: Upload logs for debugging
         if: failure()

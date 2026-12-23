@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Supertext SDK 0.8.3 (was 0.7.0): HTML imports of translation files accept a link or image address that is unchanged from the source; trimming of error texts no longer uses regular expressions. No other change for shops.
+- Dependencies updated (Shopify App React Router 4.0.8, Shopify session storage for Prisma 11.0.8, isbot 5.2.6, typescript-eslint 8.77.0, Vite 8.4.5); the Docker image's Node.js 26 base image refreshed; security scans with Semgrep 1.190.0 and OWASP ZAP 2.17.1; docs movies with Playwright 1.66.1.
 - Version reports and the ping answer name the plugin by its slug, `shopify-supertext-translation`: the GitHub repository name in lower case, the identifier Supertext uses for it everywhere (admin plane, platform-api, Plugin Health). It sent `Shopify-Supertext-Translation` before; Plugin Health maps the old name, so the installation keeps its history. Requests to the Supertext API keep their User-Agent.
 - Security: `/.well-known/security.txt` says where to report a vulnerability (RFC 9116).
 - Security: what the Content-Security-Policy blocks in a browser is reported to Supertext Plugin Health (*CSP reports*).
